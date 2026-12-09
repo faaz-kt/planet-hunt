@@ -26,6 +26,12 @@ Faaz Abdulla Kizhisseri, BSc (Research) student, Indian Institute of Science, Be
   44% → 48%, with regression tests and known long-period planets unchanged
   ([`reports/test_v2_final_output.txt`](reports/test_v2_final_output.txt)). A fourth change was tried and
   dropped because it let a known false alarm through. Version 1 is kept in `old/` and `reports/v1_2026-11-15/`.
+- **Step 4 v3 (10 Dec 2026):** two more fixes for long dips that were kept, but only as REVIEW. The "same-time
+  dips in other stars" check now judges each other star against its own slow wobble instead of white noise alone,
+  and flagged points inside a dip that change nothing are only noted. On the same 279 fakes, CANDIDATE went from
+  32% to 34% (12 h 31% → 37%, 16 h 30% → 33%), no fake got worse, and every regression and planet result was
+  identical ([`reports/v3_2026-12-10/`](reports/v3_2026-12-10/README.md)). Both fixes were designed after seeing
+  the v2 results, so the next survey is the real test. v2 is kept in `old/`.
 
 ## What each script does
 

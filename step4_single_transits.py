@@ -126,6 +126,14 @@ VERY_DEEP = 0.03           # deeper than 3%
 MAX_PLANET_RJ = 2.0        # implied size bigger than 2 Jupiters
 COMMON_SOFT_FRACTION = 0.3 # quite a few other stars on the CCD dip at the same time (cleaned flux)...
 COMMON_RAW_SOFT_FRACTION = 0.4  # ...or in raw flux
+COMMON_SOFT_RANDOM_MOMENTS = 40  # v3: for the SOFT same-time check, each other star's dip is judged against
+                           # its own scatter at this many random moments (same box length), not against
+                           # white noise alone. Slow wobbles make long windows (12-16 h) "dip" by > 3 sigma by
+                           # chance. Injection test, 10 Dec 2026: this check sent 14 fakes to REVIEW in v2 and
+                           # 3 in v3, with every regression and planet result unchanged. 0 = v2 behaviour.
+                           # The HARD (spacecraft) rule is unchanged.
+FLAG_CLEAN_RATIO = 0.9     # v3: flagged points inside the dip are not even soft when the dip is this deep
+FLAG_CLEAN_LOST = 0.2      # without them and no more than this fraction of it sits within 1 h of them
 # also soft: V-shaped but shallow, next to a data gap, box at the edge of the duration range
 
 # ---- re-cleaning windows for the robustness check ---------------------
@@ -304,23 +312,36 @@ def common_mode(data, tc, D, column=2):
     Do other stars on the same camera/CCD dip at the same time? column 2 = cleaned (PDCSAP)
     flux, 3 = raw (SAP) flux. (NASA's cleaning removes most spacecraft glitches from most
     stars, so a glitch often only shows in the OTHER stars' raw flux: day ~2412 in sector 40.)
-    Returns (fraction dipping by > 3 sigma, number of stars, median dip of all of them) or None
+    Returns (fraction dipping by > 3 sigma, number of stars, median dip of all of them,
+    fraction dipping by > 3 times each star's own scatter at random moments) or None
     if there are too few reference stars.
     """
     if data.get("sector") is None or data.get("camera") is None:
         return None
     refs = reference(data["sector"])["groups"].get((data["camera"], data["ccd"]), [])
-    z, depths = [], []
+    z, z_red, depths = [], [], []
+    rng = np.random.default_rng(int(abs(tc) * 1000) % (2 ** 31) + int(D * 1e5))
     for r in refs:
         if r[0] == data.get("tic"):
             continue
-        d, e = binned_dip(r[1].astype(float), r[column].astype(float), tc, D)
+        tb_r, fb_r = r[1].astype(float), r[column].astype(float)
+        d, e = binned_dip(tb_r, fb_r, tc, D)
         if np.isfinite(d) and e > 0:
             z.append(d / e)
             depths.append(d)
+            e_red = e
+            lo, hi = tb_r.min() + 2.2 * D, tb_r.max() - 2.2 * D
+            if COMMON_SOFT_RANDOM_MOMENTS and hi > lo:
+                moments = rng.uniform(lo, hi, COMMON_SOFT_RANDOM_MOMENTS)
+                moments = moments[np.abs(moments - tc) > 2 * D]
+                ds = np.array([binned_dip(tb_r, fb_r, m, D)[0] for m in moments])
+                ds = ds[np.isfinite(ds)]
+                if ds.size >= 10:
+                    e_red = max(e, robust_noise(ds))
+            z_red.append(d / e_red)
     if len(z) < COMMON_MIN_STARS:
         return None
-    return float(np.mean(np.array(z) > 3)), len(z), float(np.median(depths))
+    return float(np.mean(np.array(z) > 3)), len(z), float(np.median(depths)), float(np.mean(np.array(z_red) > 3))
 
 
 # ======================================================================
@@ -586,9 +607,9 @@ def flagged_dip_survives(t, f, tc, D, bad_times):
     without, _ = local_change(t[keep], f[keep], tc, D)
     note = f"{lost:.0%} of the dip within {FLAG_BUFFER_HOURS:g} h of them"
     if lost > FLAG_MAX_LOST or not (np.isfinite(with_flags) and np.isfinite(without)) or with_flags >= 0:
-        return True, note
+        return True, note, 0.0, lost
     ratio = without / with_flags
-    return ratio < FLAG_MIN_RATIO, f"{note}, without them the dip is {ratio:.2f}x as deep"
+    return ratio < FLAG_MIN_RATIO, f"{note}, without them the dip is {ratio:.2f}x as deep", ratio, lost
 
 
 def flag_names(q):
@@ -661,13 +682,16 @@ def run_checks(data, cleaned, best, others):
     inside_soft = in_dip & ((fq & SOFT_FLAG_BITS) != 0) & ~inside
     flagged_but_survives = None
     if inside.any():
-        is_hard, note = flagged_dip_survives(t, f, tc, D, ft[inside])
+        is_hard, note, ratio, lost = flagged_dip_survives(t, f, tc, D, ft[inside])
         detail = f"{inside.sum()}: {flag_names(fq[inside])}, {note}"
         if is_hard:
             hard.append(f"flagged points inside the dip ({detail})")
         else:
             flagged_but_survives = f"flagged points inside the dip, dip survives without them ({detail})"
-            soft.append(flagged_but_survives)
+            if ratio >= FLAG_CLEAN_RATIO and lost <= FLAG_CLEAN_LOST:
+                info["flags_inside"] = detail      # v3: the flags change nothing, so just note them
+            else:
+                soft.append(flagged_but_survives)
     elif inside_soft.any():
         soft.append(f"manually excluded points inside the dip ({inside_soft.sum()})")
     if not inside.any():
@@ -680,14 +704,15 @@ def run_checks(data, cleaned, best, others):
     # -- do other stars on the same camera/CCD dip at the same moment? (then it's the spacecraft)
     cm_clean, cm_raw = common_mode(data, tc, D, 2), common_mode(data, tc, D, 3)
     if cm_clean and cm_raw:
-        (fc, n, _), (fr, _, glitch) = cm_clean, cm_raw
-        info["common_frac"] = f"{fc:.2f}/{fr:.2f}"
+        (fc, n, _, fc_red), (fr, _, glitch, fr_red) = cm_clean, cm_raw
+        info["common_frac"] = f"{fc:.2f}/{fr:.2f} (scatter-judged {fc_red:.2f}/{fr_red:.2f})"
         detail = (f"camera {data['camera']} CCD {data['ccd']}: {round(fc * n)} of {n} stars dip in cleaned flux, "
                   f"{round(fr * n)} in raw flux, median raw glitch {glitch * 1e6:+.0f} ppm vs dip {depth * 1e6:.0f}")
         if fc >= COMMON_HARD_FRACTION or (fr >= COMMON_RAW_HARD_FRACTION and glitch >= depth):
             hard.append(f"same-time dips in other stars: spacecraft ({detail})")
-        elif fc >= COMMON_SOFT_FRACTION or fr >= COMMON_RAW_SOFT_FRACTION:
-            soft.append(f"same-time dips in some other stars ({detail})")
+        elif fc_red >= COMMON_SOFT_FRACTION or fr_red >= COMMON_RAW_SOFT_FRACTION:
+            soft.append(f"same-time dips in some other stars ({detail}, judged against each star's own scatter: "
+                        f"{round(fc_red * n)} / {round(fr_red * n)})")
 
     # -- data on both sides of the dip
     near_gap = False
@@ -714,7 +739,8 @@ def run_checks(data, cleaned, best, others):
     v = shape_test(tb, fb, tc, D)
     if flagged_but_survives and v > V_SHAPE_LIMIT:
         # pointy AND sitting on a thruster firing: that's how a spacecraft glitch looks (HIP 93933), so stay HARD
-        soft.remove(flagged_but_survives)
+        if flagged_but_survives in soft:
+            soft.remove(flagged_but_survives)
         hard.append(flagged_but_survives.replace(", dip survives without them", " and V-shaped"))
     if v > V_SHAPE_LIMIT:
         if depth > V_DEEP_DEPTH and not near_gap:
