@@ -35,25 +35,31 @@ def needed_tics():
     return sorted(set(tics) | set(EXTRA_TICS))
 
 
+MIN_BYTES = 1_500_000      # a complete sector-40 2-minute light curve is about 2.05 MB; smaller = cut off
+
+
 def have(tic):
-    return any(LK_CACHE.glob(f"*s0040-{tic:016d}*/*lc.fits"))
+    return any(p.stat().st_size >= MIN_BYTES for p in LK_CACHE.glob(f"*s0040-{tic:016d}*/*lc.fits"))
 
 
 def fetch_one(tic):
     import lightkurve as lk
     if have(tic):
         return tic, "already here"
-    for attempt in range(3):
+    for attempt in range(4):
+        for d in LK_CACHE.glob(f"*s0040-{tic:016d}*"):     # remove any cut-off copy first
+            shutil.rmtree(d, ignore_errors=True)
         try:
             res = lk.search_lightcurve(f"TIC {tic}", mission="TESS", author="SPOC", exptime=120, sector=40)
             if len(res) == 0:
                 return tic, "no 2-minute data"
             res[0].download(quality_bitmask="none", download_dir=str(LK_DIR))
-            return tic, "downloaded"
-        except Exception as e:
-            if attempt == 2:
-                return tic, f"failed: {e.__class__.__name__}: {e}"
-            time.sleep(10 * 2 ** attempt)
+            if have(tic):
+                return tic, "downloaded"
+        except Exception:
+            pass
+        time.sleep(5 * 2 ** attempt)
+    return tic, "failed: incomplete download"
 
 
 def fetch_all():
@@ -61,7 +67,7 @@ def fetch_all():
     LK_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Step 1: TESS light curves for {len(tics)} stars (sector 40) -> {LK_DIR}")
     counts, t0 = {}, time.time()
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         futures = [pool.submit(fetch_one, t) for t in tics]
         for k, fut in enumerate(as_completed(futures), 1):
             tic, status = fut.result()
@@ -71,6 +77,10 @@ def fetch_all():
                 print(f"   TIC {tic}: {status}")
             if k % 25 == 0 or k == len(tics):
                 print(f"   {k}/{len(tics)} ({(time.time() - t0) / 60:.1f} min) {counts}", flush=True)
+    bad = [p for p in LK_CACHE.glob("*/*lc.fits") if p.stat().st_size < MIN_BYTES]
+    for p in bad:                       # never let a cut-off file into the tests
+        shutil.rmtree(p.parent, ignore_errors=True)
+    print(f"   complete light curves: {sum(1 for p in LK_CACHE.glob('*/*lc.fits'))}; removed {len(bad)} cut-off files")
     return counts
 
 
