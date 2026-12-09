@@ -38,6 +38,16 @@ def needed_tics():
 MIN_BYTES = 1_500_000      # a complete sector-40 2-minute light curve is about 2.05 MB; smaller = cut off
 
 
+def say(*args, **kw):
+    """print that survives the download code closing sys.stdout (the terminal itself stays open)."""
+    kw.setdefault("flush", True)
+    try:
+        print(*args, **kw)
+    except ValueError:
+        sys.stdout = open(1, "w", encoding="utf-8", buffering=1, closefd=False)
+        print(*args, **kw)
+
+
 def have(tic):
     return any(p.stat().st_size >= MIN_BYTES for p in LK_CACHE.glob(f"*s0040-{tic:016d}*/*lc.fits"))
 
@@ -65,7 +75,7 @@ def fetch_one(tic):
 def fetch_all():
     tics = needed_tics()
     LK_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Step 1: TESS light curves for {len(tics)} stars (sector 40) -> {LK_DIR}")
+    say(f"Step 1: TESS light curves for {len(tics)} stars (sector 40) -> {LK_DIR}")
     counts, t0 = {}, time.time()
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures = [pool.submit(fetch_one, t) for t in tics]
@@ -74,13 +84,13 @@ def fetch_all():
             key = status.split(":")[0]
             counts[key] = counts.get(key, 0) + 1
             if status.startswith("failed"):
-                print(f"   TIC {tic}: {status}")
+                say(f"   TIC {tic}: {status}")
             if k % 25 == 0 or k == len(tics):
-                print(f"   {k}/{len(tics)} ({(time.time() - t0) / 60:.1f} min) {counts}", flush=True)
+                say(f"   {k}/{len(tics)} ({(time.time() - t0) / 60:.1f} min) {counts}", flush=True)
     bad = [p for p in LK_CACHE.glob("*/*lc.fits") if p.stat().st_size < MIN_BYTES]
     for p in bad:                       # never let a cut-off file into the tests
         shutil.rmtree(p.parent, ignore_errors=True)
-    print(f"   complete light curves: {sum(1 for p in LK_CACHE.glob('*/*lc.fits'))}; removed {len(bad)} cut-off files")
+    say(f"   complete light curves: {sum(1 for p in LK_CACHE.glob('*/*lc.fits'))}; removed {len(bad)} cut-off files")
     return counts
 
 
@@ -91,13 +101,13 @@ def run_tests(tag):
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, HOME=str(HOME), USERPROFILE=str(HOME), PYTHONIOENCODING="utf-8",
                MPLCONFIGDIR=str(HOME / ".matplotlib"))
-    print(f"\nStep 2: tests with step 4 {tag} (about 10 minutes)")
+    say(f"\nStep 2: tests with step 4 {tag} (about 10 minutes)")
     with open(out / "test_output.txt", "w", encoding="utf-8") as fh:
         p = subprocess.Popen([sys.executable, "-u", "test_step4.py", "all"], cwd=HERE, env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                              encoding="utf-8", errors="replace")
         for line in p.stdout:
-            print(line, end="")
+            say(line, end="")
             fh.write(line)
         p.wait()
     for name in ("injection_recovery.md", "injection_recovery.png", "injection_results.csv"):
@@ -139,13 +149,13 @@ def main():
           "| " + " | ".join(keys) + " |", "|" + "---|" * len(keys)]
     md += ["| " + " | ".join(str(r.get(k, "")) for k in keys) + " |" for r in rows]
     (RESULTS / "comparison.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print("\n" + "\n".join(md))
+    say("\n" + "\n".join(md))
     with zipfile.ZipFile(HERE / "results_to_send.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for p in RESULTS.rglob("*"):
             if p.is_file():
                 z.write(p, p.relative_to(HERE))
-    print(f"\nDone. Send back: {HERE / 'results_to_send.zip'}")
-    print(f"(The downloaded data is in {HOME}; delete that folder when you're finished.)")
+    say(f"\nDone. Send back: {HERE / 'results_to_send.zip'}")
+    say(f"(The downloaded data is in {HOME}; delete that folder when you're finished.)")
 
 
 if __name__ == "__main__":
