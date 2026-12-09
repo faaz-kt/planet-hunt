@@ -1,0 +1,126 @@
+﻿
+1. Regression stars (sector 40)
+   OK   TIC 356602976 (dip only appears with one cleaning setting): expected REJECT, got REJECT
+        event: day 2414.348, 12.0 h, 1294 ppm, SNR 10.6, SAP ratio 1.05, background ratio -23.66
+        changes with cleaning (SNR 14.4/4.4/3.9 with 1.25/2.5/5-day cleaning, depth ratio 0.57)
+   FAIL TIC 399912515 (background light jumps during the dip): expected REJECT, got REVIEW
+        event: day 2409.79, 12.0 h, 1646 ppm, SNR 9.6, SAP ratio 0.99, background ratio 34.07
+        changes somewhat with cleaning (SNR 10.9/5.1/5.3 with 1.25/2.5/5-day cleaning, depth ratio 0.69)
+   OK   TIC 451788144 (HIP 93933: thruster firing inside the dip): expected REJECT, got REJECT
+        event: day 2397.104, 18.0 h, 1342 ppm, SNR 8.2, SAP ratio 1.03, background ratio 2.38
+        changes with cleaning (SNR 11.5/2.5/2.2 with 1.875/3.75/7.5-day cleaning, depth ratio 0.81); same-time dips in other stars: spacecraft (camera 1 CCD 1: 6 of 22 stars dip in cleaned flux, 16 in raw flux, median raw glitch +1810 ppm vs dip 1342); borderline SNR (8.2 < 9.0); manually excluded points in
+   OK   TIC 279916080 (10-hour pulsator): expected REJECT, got REJECT
+        too variable to search (wiggles 17.18x random noise)
+   OK   TIC 41602482 (TIC 41602470's eclipses leaking into the giant's light): expected BINARY, got REJECT [binary-like]
+        event: day 2415.729, 4.2 h, 4094 ppm, SNR 12.0, SAP ratio 0.74, background ratio 0.52
+        repeats (4 similar dips: periodic, use step 2); V-shaped (V fits better by 90); too big for a planet (4.0 Jupiters)
+   OK   TIC 229742371 (dip at the very start of the sector): expected NOT CANDIDATE, got NOTHING
+        event: day 2391.392, 16.0 h, 311 ppm, SNR 6.2, SAP ratio None, background ratio None
+   OK   TIC 259271084 (spotted star (VSX: ROT), lopsided dip): expected NOT CANDIDATE, got REJECT
+        event: day 2397.663, 3.0 h, 7692 ppm, SNR 11.3, SAP ratio -0.06, background ratio 0.57
+        not in raw SAP flux (raw SAP -573 ppm vs cleaned 9662 ppm); flare next to the dip (brightening of 7229 ppm, 17x the noise); manually excluded points inside the dip (1); thruster firing nearby (0.03 d from the dip)
+   OK   TIC 141533801 (flare: the light next to it looks like a dip): expected REJECT, got REJECT
+        event: day 2399.057, 2.1 h, 9879 ppm, SNR 34.2, SAP ratio None, background ratio -0.09
+        flare next to the dip (brightening of 26964 ppm, 91x the noise); unclear in a local measurement (6734 +- 4340 ppm); lopsided (323.5)
+   7 of 8 as expected
+
+   REVIEW stars from the 15 Nov run, with today's checks:
+   TIC 138131958 (weak 20-h dip mid-sector): REVIEW, day 2401.576, 20.0 h, 773 ppm, common-mode fraction 0.22/0.13
+        changes somewhat with cleaning (SNR 10.0/6.7/5.7 with 2.083/4.167/8.333-day cleaning, depth ratio 0.97)
+   TIC 362215490 (dip at ~day 2412, next to a spacecraft event): REJECT, day 2411.854, 12.0 h, 375 ppm, common-mode fraction 0.21/0.66
+        same-time dips in other stars: spacecraft (camera 2 CCD 2: 6 of 29 stars dip in cleaned flux, 19 in raw flux, median raw glitch +422 ppm vs dip 375); changes somewhat with cleaning (SNR 10.8/6.6/5.0 with 1.25/2.5/5-day cleaning, depth ratio 0.83); manually excluded points inside the dip (1); thruste
+   TIC 296079775 (dip at ~day 2412, next to a spacecraft event): REJECT, day 2411.606, 24.0 h, 147 ppm, common-mode fraction 0.13/0.73
+        same-time dips in other stars: spacecraft (camera 1 CCD 3: 2 of 15 stars dip in cleaned flux, 11 in raw flux, median raw glitch +404 ppm vs dip 147); borderline SNR (8.0 < 9.0); changes somewhat with cleaning (SNR 8.2/5.4/5.5 with 2.5/5/10-day cleaning, depth ratio 0.85); manually excluded points in
+   TIC 198099774 (slow sag near the sector end): REVIEW, day 2417.286, 20.0 h, 1068 ppm, common-mode fraction 0.22/0.39
+        changes somewhat with cleaning (SNR 8.4/5.0/4.9 with 2.083/4.167/8.333-day cleaning, depth ratio 0.87); V-shaped (V fits better by 13)
+
+2. Known long-period planets (must be CANDIDATE or REVIEW)
+   OK   TOI-2180 b, sector 19, transit day 1830.77 (24.1 h), new: CANDIDATE (found 16.0 h, 4015 ppm, SNR 80.1)
+   OK   TOI-2180 b, sector 19, transit day 1830.77 (24.1 h), old: REVIEW (found 12.0 h, 1413 ppm, SNR 33.2)
+   OK   TOI-2010 b, sector 15, transit day 1712.30 (8.7 h), new: REVIEW (found 7.2 h, 10312 ppm, SNR 91.5)
+        manually excluded points inside the dip (1)
+   OK   TOI-2010 b, sector 15, transit day 1712.30 (8.7 h), old: CANDIDATE (found 7.2 h, 10330 ppm, SNR 93.9)
+   OK   TOI-2010 b, sector 56, transit day 2846.97 (8.7 h), new: CANDIDATE (found 6.0 h, 10132 ppm, SNR 134.8)
+   OK   TOI-2010 b, sector 56, transit day 2846.97 (8.7 h), old: CANDIDATE (found 7.2 h, 10567 ppm, SNR 134.1)
+   OK   TOI-791 c, sector 67, transit day 3130.03 (11.9 h), new: CANDIDATE (found 12.0 h, 4873 ppm, SNR 41.2)
+   OK   TOI-791 c, sector 67, transit day 3130.03 (11.9 h), old: CANDIDATE (found 12.0 h, 4943 ppm, SNR 42.5)
+
+3. Injection-recovery
+   50 quiet stars; 300 fake transits
+   50/300 done (0.2 min)
+   100/300 done (0.4 min)
+   150/300 done (0.5 min)
+   200/300 done (0.6 min)
+   250/300 done (0.8 min)
+   300/300 done (0.9 min)
+# Injection-recovery test
+
+300 fake transits in 50 quiet sector-40 stars; 21 fell in data gaps (not observable, left out); 0 errors.
+
+### NEW pipeline
+
+Each box: % CANDIDATE / % CANDIDATE+REVIEW  (n = observable fake transits)
+
+| duration \ depth | 300 ppm | 600 ppm | 1000 ppm | 2000 ppm | 3500 ppm | 5000 ppm |
+|---|---|---|---|---|---|---|
+| 2 h | 0 / 0 (n=10) | 0 / 0 (n=9) | 30 / 60 (n=10) | 44 / 89 (n=9) | 70 / 100 (n=10) | 67 / 89 (n=9) |
+| 4 h | 0 / 0 (n=10) | 10 / 10 (n=10) | 12 / 38 (n=8) | 67 / 67 (n=9) | 70 / 90 (n=10) | 50 / 100 (n=10) |
+| 8 h | 0 / 0 (n=9) | 0 / 20 (n=10) | 33 / 44 (n=9) | 20 / 70 (n=10) | 40 / 80 (n=10) | 78 / 100 (n=9) |
+| 12 h | 0 / 0 (n=9) | 10 / 20 (n=10) | 38 / 75 (n=8) | 38 / 100 (n=8) | 67 / 89 (n=9) | 40 / 90 (n=10) |
+| 16 h | 10 / 20 (n=10) | 40 / 40 (n=10) | 10 / 40 (n=10) | 14 / 43 (n=7) | 33 / 67 (n=9) | 75 / 88 (n=8) |
+
+Overall (279 observable): NOTHING 97 (35%), CANDIDATE 89 (32%), REVIEW 61 (22%), OTHER DIP 22 (8%), REJECT 10 (4%)
+
+### OLD pipeline
+
+Each box: % CANDIDATE / % CANDIDATE+REVIEW  (n = observable fake transits)
+
+| duration \ depth | 300 ppm | 600 ppm | 1000 ppm | 2000 ppm | 3500 ppm | 5000 ppm |
+|---|---|---|---|---|---|---|
+| 2 h | 0 / 0 (n=10) | 0 / 0 (n=9) | 40 / 50 (n=10) | 56 / 78 (n=9) | 50 / 100 (n=10) | 44 / 89 (n=9) |
+| 4 h | 0 / 0 (n=10) | 10 / 10 (n=10) | 25 / 50 (n=8) | 78 / 78 (n=9) | 70 / 90 (n=10) | 60 / 100 (n=10) |
+| 8 h | 0 / 0 (n=9) | 10 / 20 (n=10) | 44 / 67 (n=9) | 40 / 70 (n=10) | 40 / 90 (n=10) | 78 / 100 (n=9) |
+| 12 h | 0 / 0 (n=9) | 20 / 40 (n=10) | 62 / 88 (n=8) | 88 / 100 (n=8) | 89 / 100 (n=9) | 80 / 90 (n=10) |
+| 16 h | 10 / 20 (n=10) | 40 / 40 (n=10) | 40 / 70 (n=10) | 43 / 57 (n=7) | 67 / 78 (n=9) | 88 / 88 (n=8) |
+
+Overall (279 observable): CANDIDATE 116 (42%), NOTHING 108 (39%), REVIEW 46 (16%), OTHER DIP 9 (3%)
+
+### What removed fake transits (new pipeline)
+
+| Reason | Fake transits |
+|---|---|
+| too weak: nothing found | 97 |
+| a different dip was stronger | 22 |
+| changes with cleaning | 5 |
+| flagged points inside the dip and V-shaped | 3 |
+| background rises during the dip | 2 |
+| 18% of the dip within 1 h of them | 2 |
+| without them the dip is 1.05x as deep) | 1 |
+| same-time dips in other stars | 1 |
+| 9% of the dip within 1 h of them | 1 |
+| without them the dip is 1.00x as deep) | 1 |
+| flare next to the dip | 1 |
+| without them the dip is 1.16x as deep) | 1 |
+
+### Why fake transits ended up in REVIEW (new pipeline)
+
+| Soft check | Fake transits |
+|---|---|
+| too big for a planet | 20 |
+| thruster firing nearby | 13 |
+| same-time dips in some other stars | 11 |
+| borderline SNR | 10 |
+| changes somewhat with cleaning | 8 |
+| manually excluded points inside the dip | 8 |
+| V-shaped | 5 |
+| flagged points inside the dip, dip survives without them | 4 |
+| weaker in raw SAP flux | 3 |
+| without them the dip is 1.00x as deep) | 2 |
+| without them the dip is 1.01x as deep) | 2 |
+| background rises a little | 1 |
+| 8% of the dip within 1 h of them | 1 |
+| 14% of the dip within 1 h of them | 1 |
+| 21% of the dip within 1 h of them | 1 |
+| 12% of the dip within 1 h of them | 1 |
+
+   Saved reports/injection_recovery.md, .png, injection_results.csv (0.9 min)

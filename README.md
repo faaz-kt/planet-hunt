@@ -20,6 +20,12 @@ Faaz Abdulla Kizhisseri, BSc (Research) student, Indian Institute of Science, Be
   blind. The single-transit search was tested by planting 300 fake transits in real light curves
   ([`reports/injection_recovery.md`](reports/injection_recovery.md)): it flags about half of them, with far
   fewer false alarms than the first version.
+- **Step 4 v2 (Dec 2026):** the first version threw away many long (12–16 h) fake transits, the very
+  ones long-period planets make. Three checks were made fairer to long dips (a thruster firing inside a dip,
+  the upside-down noise test, the flare test). Fakes kept: 54% of 279 (was 52%); 12 h 54% → 61%, 16 h
+  44% → 48%, with regression tests and known long-period planets unchanged
+  ([`reports/test_v2_final_output.txt`](reports/test_v2_final_output.txt)). A fourth change was tried and
+  dropped because it let a known false alarm through. Version 1 is kept in `old/` and `reports/v1_2026-11-15/`.
 
 ## What each script does
 
@@ -33,7 +39,7 @@ Faaz Abdulla Kizhisseri, BSc (Research) student, Indian Institute of Science, Be
 | `step4_review_check.py` | Closer look at REVIEW stars: do other stars dip at the same moment, which pixel the dip comes from |
 | `step5_followup.py`, `step6_vsx_check.py` | One-star follow-up tests, and independent checks before reporting a new eclipsing binary to VSX |
 | `test_step4.py` | Regression tests, known long-period planets, and the injection-recovery test |
-| `old/` | The first version of step 4, kept for comparison |
+| `old/` | Earlier versions of step 4 (the first one, and v1 of 15 Nov 2026), kept for comparison |
 
 ## Running it
 

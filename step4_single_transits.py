@@ -66,6 +66,9 @@ MIN_SNR = 7.5              # weaker dips = "nothing found"
 BUMP_MARGIN = 1.5          # the dip must be this many times stronger than the biggest bump
 MAX_DIPS_CHECKED = 3       # if the strongest dip is REJECTed (often an artefact at the sector's
                            # start or end), check the next ones too, so it can't hide a real transit
+BUMP_LENGTHS = (0.5, 2.0)  # upside-down test: compare with bumps of 0.5x to 2x the dip's length only
+                           # (v2, 8 Dec 2026: comparing a 3500 ppm dip with 30-h bumps on a wobbling star
+                           # threw away injected transits the old version kept)
 
 # ---- HARD checks: failing any ONE of these -> REJECT ------------------
 MAX_WIGGLE = 8.0           # star too variable to search (30-min wiggles vs pure noise; typical 1.1)
@@ -74,8 +77,17 @@ HARD_FLAG_BITS = 1 | 2 | 4 | 8 | 16 | 32 | 256
                            # safe mode, coarse/Earth pointing, glint, thruster firing (momentum
                            # dump), discontinuity. ("Manual exclude" inside the dip is only soft:
                            # NASA uses it for many things, and it hit a real planet, TOI-2010 b.)
-ROBUST_HARD_SNR = 4.5      # re-cleaned with other windows, SNR drops below this...
+ROBUST_HARD_SNR = 4.5      # re-cleaned with other windows, SNR drops below this in ANY of them...
 ROBUST_HARD_RATIO = 0.4    # ...or the depth changes by more than this factor
+                           # (v2 tried judging the SNR only in the SHORTEST window, because long windows leave
+                           # more of the star's wobble in. Dropped after the 8 Dec 2026 test: it let regression
+                           # star TIC 356602976, a dip that only appears with one cleaning setting (SNR
+                           # 14.4/4.4/3.9), through as REVIEW instead of REJECT. Back to the v1 rule.)
+FLAG_BUFFER_HOURS = 1.0    # flagged points inside the dip: re-measure the dip without +-1 h around them...
+FLAG_MAX_LOST = 0.5        # ...HARD if that removes more than half the dip,
+FLAG_MIN_RATIO = 0.6       # ...or the dip is less than 60% as deep without them; otherwise only soft
+                           # (v2: one 14-minute thruster firing inside a 16-h dip rejected the whole dip;
+                           # 6 injected 8-16 h transits were lost that way)
 SAP_HARD_FRACTION = 0.3    # dip in raw SAP flux is less than 30% as deep as in cleaned flux
 BKG_HARD_SIGMA = 4.0       # background bump during the dip is this unusual for THIS star
                            # (compared with background bumps at all other times in the sector)...
@@ -89,6 +101,9 @@ REPEAT_SNR_FRACTION = 0.6  # other dips at least 60% as strong, similar depth an
 FLARE_SIGMA = 6.0          # a brightening this far above the noise right beside the dip, bigger than
                            # half the dip: a flare makes the normal light next to it look like a dip
                            # (TIC 141533801)
+FLARE_LOCAL_HOURS = (1.0, 3.0)  # v2: ...and it must also stand that far above the light 1-3 h either side
+                           # of it. Flares rise in minutes; slow humps beside long dips are not flares
+                           # (3 injected 12-16 h transits were REJECTed as "flare next to the dip")
 COMMON_HARD_FRACTION = 0.5 # this fraction of other stars on the same camera/CCD dip at the same time
                            # in CLEANED flux (> 3 sigma each) -> spacecraft, not the star
 COMMON_RAW_HARD_FRACTION = 0.6  # ...or this fraction dip in RAW (SAP) flux AND their median glitch is at
@@ -445,11 +460,17 @@ def refine_event(t, f, event):
 
 
 def biggest_bump(cleaned, tc, D):
-    """The upside-down test: the strongest BUMP anywhere except at the dip."""
+    """
+    The upside-down test: the strongest BUMP anywhere except at the dip, for box lengths
+    similar to the dip's (BUMP_LENGTHS), each with its own cleaning window as in the search.
+    """
     best = 0.0
+    lengths = [Dk for Dk in DURATIONS if BUMP_LENGTHS[0] * D <= Dk <= BUMP_LENGTHS[1] * D]
+    if not lengths:
+        lengths = [DURATIONS[np.argmin(np.abs(np.log(DURATIONS / D)))]]
     for w, (flat, tb, fb) in cleaned.items():
         away = np.abs(tb - tc) > 2 * D
-        for Dk in DURATIONS:
+        for Dk in lengths:
             if clean_window(Dk) == w:
                 snr, _ = box_snr(tb[away], fb[away], Dk, -1)
                 if snr is not None:
@@ -548,6 +569,28 @@ def local_change(t, y, tc, D):
             float(np.std(binned) / np.sqrt(max(0.8 * D / BIN, 1))))
 
 
+def flagged_dip_survives(t, f, tc, D, bad_times):
+    """
+    Thruster firings and other flagged moments last minutes; a transit lasts hours. Is the
+    dip still there without +-FLAG_BUFFER_HOURS around the flagged points?
+    Returns (is_hard, note).
+    """
+    buf = FLAG_BUFFER_HOURS / 24
+    bad = np.asarray(bad_times, float)
+    keep = np.ones(t.size, bool)
+    for bt in bad:
+        keep &= np.abs(t - bt) > buf
+    grid = np.linspace(tc - D / 2, tc + D / 2, 201)
+    lost = float(np.mean(np.min(np.abs(grid[:, None] - bad[None, :]), axis=1) <= buf))
+    with_flags, _ = local_change(t, f, tc, D)
+    without, _ = local_change(t[keep], f[keep], tc, D)
+    note = f"{lost:.0%} of the dip within {FLAG_BUFFER_HOURS:g} h of them"
+    if lost > FLAG_MAX_LOST or not (np.isfinite(with_flags) and np.isfinite(without)) or with_flags >= 0:
+        return True, note
+    ratio = without / with_flags
+    return ratio < FLAG_MIN_RATIO, f"{note}, without them the dip is {ratio:.2f}x as deep"
+
+
 def flag_names(q):
     return ", ".join(sorted({name for bit, name in FLAG_NAMES.items() if np.any(q & bit)}))
 
@@ -616,8 +659,15 @@ def run_checks(data, cleaned, best, others):
     in_dip = np.abs(ft - tc) < D / 2
     inside = in_dip & ((fq & HARD_FLAG_BITS) != 0)
     inside_soft = in_dip & ((fq & SOFT_FLAG_BITS) != 0) & ~inside
+    flagged_but_survives = None
     if inside.any():
-        hard.append(f"flagged points inside the dip ({inside.sum()}: {flag_names(fq[inside])})")
+        is_hard, note = flagged_dip_survives(t, f, tc, D, ft[inside])
+        detail = f"{inside.sum()}: {flag_names(fq[inside])}, {note}"
+        if is_hard:
+            hard.append(f"flagged points inside the dip ({detail})")
+        else:
+            flagged_but_survives = f"flagged points inside the dip, dip survives without them ({detail})"
+            soft.append(flagged_but_survives)
     elif inside_soft.any():
         soft.append(f"manually excluded points inside the dip ({inside_soft.sum()})")
     if not inside.any():
@@ -651,14 +701,21 @@ def run_checks(data, cleaned, best, others):
     near = np.abs(tb - tc) < 1.5 * D
     ref = (np.abs(tb - tc) > 1.5 * D) & (np.abs(tb - tc) < 3 * D)
     if near.any() and ref.sum() > 3:
-        peak = float(np.max(fb[near]) - np.median(fb[ref]))
+        jp = np.flatnonzero(near)[np.argmax(fb[near])]
+        peak = float(fb[jp] - np.median(fb[ref]))
         point_noise = robust_noise(np.diff(fb)) / np.sqrt(2)
-        if peak > FLARE_SIGMA * point_noise and peak > 0.5 * depth:
+        side = (np.abs(tb - tb[jp]) > FLARE_LOCAL_HOURS[0] / 24) & (np.abs(tb - tb[jp]) < FLARE_LOCAL_HOURS[1] / 24)
+        spike = float(fb[jp] - np.median(fb[side])) if side.sum() >= 2 else peak
+        if peak > FLARE_SIGMA * point_noise and peak > 0.5 * depth and spike > FLARE_SIGMA * point_noise:
             hard.append(f"flare next to the dip (brightening of {peak * 1e6:.0f} ppm, "
                         f"{peak / point_noise:.0f}x the noise)")
 
     # -- shape (not trusted next to a gap: half a dip looks pointy)
     v = shape_test(tb, fb, tc, D)
+    if flagged_but_survives and v > V_SHAPE_LIMIT:
+        # pointy AND sitting on a thruster firing: that's how a spacecraft glitch looks (HIP 93933), so stay HARD
+        soft.remove(flagged_but_survives)
+        hard.append(flagged_but_survives.replace(", dip survives without them", " and V-shaped"))
     if v > V_SHAPE_LIMIT:
         if depth > V_DEEP_DEPTH and not near_gap:
             hard.append(f"V-shaped and deep ({depth * 100:.2f}%): eclipsing binary?")
