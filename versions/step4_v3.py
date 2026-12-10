@@ -129,7 +129,8 @@ COMMON_RAW_SOFT_FRACTION = 0.4  # ...or in raw flux
 COMMON_SOFT_RANDOM_MOMENTS = 40  # v3: for the SOFT same-time check, each other star's dip is judged against
                            # its own scatter at this many random moments (same box length), not against
                            # white noise alone. Slow wobbles make long windows (12-16 h) "dip" by > 3 sigma by
-                           # chance, which sent 8 strong injected long transits to REVIEW. 0 = v2 behaviour.
+                           # chance. Injection test, 10 Dec 2026: this check sent 14 fakes to REVIEW in v2 and
+                           # 3 in v3, with every regression and planet result unchanged. 0 = v2 behaviour.
                            # The HARD (spacecraft) rule is unchanged.
 FLAG_CLEAN_RATIO = 0.9     # v3: flagged points inside the dip are not even soft when the dip is this deep
 FLAG_CLEAN_LOST = 0.2      # without them and no more than this fraction of it sits within 1 h of them
@@ -710,7 +711,7 @@ def run_checks(data, cleaned, best, others):
         if fc >= COMMON_HARD_FRACTION or (fr >= COMMON_RAW_HARD_FRACTION and glitch >= depth):
             hard.append(f"same-time dips in other stars: spacecraft ({detail})")
         elif fc_red >= COMMON_SOFT_FRACTION or fr_red >= COMMON_RAW_SOFT_FRACTION:
-            soft.append(f"same-time dips in some other stars ({detail}; judged against each star's own scatter: "
+            soft.append(f"same-time dips in some other stars ({detail}, judged against each star's own scatter: "
                         f"{round(fc_red * n)} / {round(fr_red * n)})")
 
     # -- data on both sides of the dip
