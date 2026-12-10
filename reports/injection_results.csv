@@ -13,14 +13,14 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 600,16,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2411.001,198176649
 600,16,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2393.789,230082687
 2000,2,,REVIEW,thruster firing nearby (0.42 d from the dip),REVIEW: thruster firing nearby,True,,CANDIDATE,,PASSES the basic tests,2411.642,157521743
-2000,12,"flare next to the dip (brightening of 1208 ppm, 7x the noise)",REJECT,,REJECT: flare next to the dip,True,,CANDIDATE,,PASSES the basic tests,2394.796,441788616
+2000,12,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2394.796,441788616
 1000,2,"changes with cleaning (SNR 0.8/1.2/1.5 with 1.25/2.5/5-day cleaning, depth ratio 0.14)",OTHER DIP,borderline SNR (8.7 < 9.0),REJECT: changes with cleaning; borderline SNR,True,,NOTHING,,nothing found,2418.18,367657857
 5000,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2396.334,112981536
 600,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2415.072,235992846
 1000,16,"background rises during the dip (background +229.6 e/s vs dip 7.4 e/s, 5.8 sigma unusual for this star)",REJECT,weaker in raw SAP flux (raw SAP 924 ppm vs cleaned 1595 ppm); V-shaped (V fits better by 17),REJECT: background rises during the dip; weaker in raw SAP flux; V-shaped,True,,CANDIDATE,,PASSES the basic tests,2391.727,198412165
 300,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2396.828,193680799
 3500,16,,,,,False,,,,,2404.786,198355899
-600,12,"changes with cleaning (SNR 12.5/5.4/4.3 with 1.25/2.5/5-day cleaning, depth ratio 0.85); flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,borderline SNR (7.8 < 9.0); V-shaped (V fits better by 30),REJECT: changes with cleaning; flagged points inside the dip; borderline SNR; V-shaped,True,,REVIEW,,SUSPICIOUS: V-shaped; changes with cleaning (SNR 8.3/5.6/5.1),2412.03,298161386
+600,12,"changes with cleaning (SNR 12.5/5.4/4.3 with 1.25/2.5/5-day cleaning, depth ratio 0.85); flagged points inside the dip and V-shaped (7: coarse point, manual exclude, thruster firing; 18% of the dip within 1 h of them; without them the dip is 1.05x as deep)",REJECT,borderline SNR (7.8 < 9.0); V-shaped (V fits better by 30),REJECT: changes with cleaning; flagged points inside the dip and V-shaped; borderline SNR; V-shaped,True,,REVIEW,,SUSPICIOUS: V-shaped; changes with cleaning (SNR 8.3/5.6/5.1),2412.03,298161386
 1000,8,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2399.949,237106030
 600,8,,NOTHING,,nothing found,True,,NOTHING,,nothing found (dip no bigger than the noise bumps),2405.978,230129744
 600,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2413.979,26419217
@@ -38,7 +38,7 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 1000,16,,REVIEW,"borderline SNR (7.6 < 9.0); changes somewhat with cleaning (SNR 9.2/5.4/5.0 with 1.25/2.5/5-day cleaning, depth ratio 0.89)",REVIEW: borderline SNR; changes somewhat with cleaning,True,,REVIEW,,SUSPICIOUS: changes with cleaning (SNR 7.9/5.8/5.2),2415.04,141715513
 1000,4,"not in raw SAP flux (raw SAP 52 ppm vs cleaned 1376 ppm); flare next to the dip (brightening of 1897 ppm, 14x the noise); repeats (2 similar dips: periodic, use step 2)",OTHER DIP,borderline SNR (8.7 < 9.0); too big for a planet (11.4 Jupiters),REJECT: not in raw SAP flux; flare next to the dip; repeats; borderline SNR; too big for a planet,True,,NOTHING,,nothing found,2412.388,288879185
 600,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2407.751,356339299
-2000,12,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,,REJECT: flagged points inside the dip,True,,CANDIDATE,,PASSES the basic tests,2412.371,229598934
+2000,12,,REVIEW,"flagged points inside the dip, dip survives without them (7: coarse point, manual exclude, thruster firing; 8% of the dip within 1 h of them; without them the dip is 1.00x as deep)","REVIEW: flagged points inside the dip, dip survives without them",True,,CANDIDATE,,PASSES the basic tests,2412.371,229598934
 3500,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2395.087,237307750
 5000,2,,REVIEW,too big for a planet (6.4 Jupiters),REVIEW: too big for a planet,True,,REVIEW,,SUSPICIOUS: too big for a planet,2394.859,394030073
 600,4,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2408.041,233629643
@@ -47,11 +47,11 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 1000,8,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2409.786,198213399
 600,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2405.604,270315990
 3500,16,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2404.267,202280308
-2000,16,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,"same-time dips in some other stars (camera 1 CCD 1: 8 of 26 stars dip in cleaned flux, 3 in raw flux, median raw glitch -626 ppm vs dip 1672)",REJECT: flagged points inside the dip; same-time dips in some other stars,True,,CANDIDATE,,PASSES the basic tests,2412.388,395019037
+2000,16,,REVIEW,"flagged points inside the dip, dip survives without them (7: coarse point, manual exclude, thruster firing; 14% of the dip within 1 h of them; without them the dip is 1.01x as deep); same-time dips in some other stars (camera 1 CCD 1: 8 of 26 stars dip in cleaned flux, 3 in raw flux, median raw glitch -626 ppm vs dip 1672)","REVIEW: flagged points inside the dip, dip survives without them; same-time dips in some other stars",True,,CANDIDATE,,PASSES the basic tests,2412.388,395019037
 3500,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2415.328,154340663
 600,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2392.525,75876198
 5000,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2396.235,298649457
-1000,16,"flare next to the dip (brightening of 3520 ppm, 7x the noise)",REJECT,"changes somewhat with cleaning (SNR 8.6/7.1/5.7 with 2.5/5/10-day cleaning, depth ratio 0.54); same-time dips in some other stars (camera 1 CCD 3: 5 of 15 stars dip in cleaned flux, 2 in raw flux, median raw glitch -518 ppm vs dip 902)",REJECT: flare next to the dip; changes somewhat with cleaning; same-time dips in some other stars,True,,REVIEW,,SUSPICIOUS: changes with cleaning (SNR 7.9/5.5/4.7),2392.122,346368377
+1000,16,,REVIEW,"changes somewhat with cleaning (SNR 8.6/7.1/5.7 with 2.5/5/10-day cleaning, depth ratio 0.54); same-time dips in some other stars (camera 1 CCD 3: 5 of 15 stars dip in cleaned flux, 2 in raw flux, median raw glitch -518 ppm vs dip 902)",REVIEW: changes somewhat with cleaning; same-time dips in some other stars,True,,REVIEW,,SUSPICIOUS: changes with cleaning (SNR 7.9/5.5/4.7),2392.122,346368377
 2000,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2393.65,159334198
 300,8,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2403.437,21157570
 5000,8,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2391.72,289535284
@@ -163,7 +163,7 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 2000,16,,,,,False,,,,,2404.909,198176649
 2000,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2417.947,230082687
 1000,4,,,,,False,,,,,2405.149,157521743
-5000,12,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,,REJECT: flagged points inside the dip,True,,CANDIDATE,,PASSES the basic tests,2397.733,441788616
+5000,12,,REVIEW,"flagged points inside the dip, dip survives without them (7: coarse point, manual exclude, thruster firing; 21% of the dip within 1 h of them; without them the dip is 1.00x as deep)","REVIEW: flagged points inside the dip, dip survives without them",True,,CANDIDATE,,PASSES the basic tests,2397.733,441788616
 600,8,"changes with cleaning (SNR 3.7/0.7/0.7 with 1.25/2.5/5-day cleaning, depth ratio 0.45); repeats (2 similar dips: periodic, use step 2)",OTHER DIP,borderline SNR (8.1 < 9.0),REJECT: changes with cleaning; repeats; borderline SNR,True,,NOTHING,,nothing found,2403.29,367657857
 1000,16,,NOTHING,,nothing found,True,,OTHER DIP,,SUSPICIOUS: V-shaped; too big for a planet; changes with cleaning (SNR 8.2/4.6/3.0),2409.127,112981536
 1000,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2408.895,235992846
@@ -173,7 +173,7 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 3500,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2417.733,298161386
 1000,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2399.447,237106030
 1000,2,,REVIEW,too big for a planet (11.2 Jupiters),REVIEW: too big for a planet,True,,REVIEW,,SUSPICIOUS: V-shaped; too big for a planet,2396.893,230129744
-3500,16,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,"same-time dips in some other stars (camera 2 CCD 4: 3 of 21 stars dip in cleaned flux, 18 in raw flux, median raw glitch +1517 ppm vs dip 2328); V-shaped (V fits better by 137)",REJECT: flagged points inside the dip; same-time dips in some other stars; V-shaped,True,,CANDIDATE,,PASSES the basic tests,2397.291,26419217
+3500,16,"flagged points inside the dip and V-shaped (7: coarse point, manual exclude, thruster firing; 9% of the dip within 1 h of them; without them the dip is 1.00x as deep)",REJECT,"same-time dips in some other stars (camera 2 CCD 4: 3 of 21 stars dip in cleaned flux, 18 in raw flux, median raw glitch +1517 ppm vs dip 2328); V-shaped (V fits better by 137)",REJECT: flagged points inside the dip and V-shaped; same-time dips in some other stars; V-shaped,True,,CANDIDATE,,PASSES the basic tests,2397.291,26419217
 300,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2396.44,8270249
 3500,12,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2415.291,312849471
 600,2,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2411.066,441560890
@@ -208,7 +208,7 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 5000,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2393.267,417618048
 3500,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2398.655,313811128
 5000,8,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2409.057,137603814
-1000,8,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,weaker in raw SAP flux (raw SAP 564 ppm vs cleaned 877 ppm); V-shaped (V fits better by 36),REJECT: flagged points inside the dip; weaker in raw SAP flux; V-shaped,True,,REVIEW,,SUSPICIOUS: V-shaped,2397.802,237280575
+1000,8,"flagged points inside the dip and V-shaped (7: coarse point, manual exclude, thruster firing; 18% of the dip within 1 h of them; without them the dip is 1.16x as deep)",REJECT,weaker in raw SAP flux (raw SAP 564 ppm vs cleaned 877 ppm); V-shaped (V fits better by 36),REJECT: flagged points inside the dip and V-shaped; weaker in raw SAP flux; V-shaped,True,,REVIEW,,SUSPICIOUS: V-shaped,2397.802,237280575
 2000,2,,REVIEW,thruster firing nearby (0.22 d from the dip),REVIEW: thruster firing nearby,True,,REVIEW,,SUSPICIOUS: V-shaped,2412.376,219465397
 600,12,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2393.461,198176649
 2000,8,,REVIEW,manually excluded points inside the dip (1),REVIEW: manually excluded points inside the dip,True,,CANDIDATE,,PASSES the basic tests,2413.503,230082687
@@ -227,8 +227,8 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 300,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2412.053,8270249
 3500,12,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2410.841,312849471
 2000,16,,,,,False,,,,,2404.59,441560890
-300,16,"changes with cleaning (SNR 7.8/3.9/2.9 with 1.25/2.5/5-day cleaning, depth ratio 0.70); flare next to the dip (brightening of 1643 ppm, 10x the noise)",OTHER DIP,borderline SNR (7.9 < 9.0); V-shaped (V fits better by 12); too big for a planet (11.4 Jupiters),REJECT: changes with cleaning; flare next to the dip; borderline SNR; V-shaped; too big for a planet,True,,NOTHING,,nothing found,2398.801,298405174
-1000,2,,NOTHING,,nothing found (dip no bigger than the noise bumps),True,,OTHER DIP,,SUSPICIOUS: changes with cleaning (SNR 8.1/4.8/3.9),2408.032,193872821
+300,16,"changes with cleaning (SNR 7.8/3.9/2.9 with 1.25/2.5/5-day cleaning, depth ratio 0.70)",OTHER DIP,borderline SNR (7.9 < 9.0); V-shaped (V fits better by 12); too big for a planet (11.4 Jupiters),REJECT: changes with cleaning; borderline SNR; V-shaped; too big for a planet,True,,NOTHING,,nothing found,2398.801,298405174
+1000,2,"changes with cleaning (SNR 9.4/4.1/3.4 with 1.25/2.5/5-day cleaning, depth ratio 0.61)",OTHER DIP,borderline SNR (8.2 < 9.0),REJECT: changes with cleaning; borderline SNR,True,,OTHER DIP,,SUSPICIOUS: changes with cleaning (SNR 8.1/4.8/3.9),2408.032,193872821
 1000,12,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2394.95,357031563
 5000,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2414.001,334312117
 300,4,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2410.685,142877884
@@ -269,7 +269,7 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 2000,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2414.306,235992846
 600,4,"changes with cleaning (SNR 12.9/3.6/3.7 with 1.667/3.333/6.667-day cleaning, depth ratio 0.45); not in raw SAP flux (raw SAP -42 ppm vs cleaned 630 ppm); background rises during the dip (background +229.6 e/s vs dip 3.8 e/s, 5.8 sigma unusual for this star)",OTHER DIP,,REJECT: changes with cleaning; not in raw SAP flux; background rises during the dip,True,,NOTHING,,nothing found,2397.434,198412165
 600,8,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2411.833,193680799
-5000,12,"flagged points inside the dip (7: coarse point, manual exclude, thruster firing)",REJECT,"same-time dips in some other stars (camera 2 CCD 2: 4 of 29 stars dip in cleaned flux, 25 in raw flux, median raw glitch +782 ppm vs dip 4037)",REJECT: flagged points inside the dip; same-time dips in some other stars,True,,CANDIDATE,,PASSES the basic tests,2397.323,198355899
+5000,12,,REVIEW,"flagged points inside the dip, dip survives without them (7: coarse point, manual exclude, thruster firing; 12% of the dip within 1 h of them; without them the dip is 1.01x as deep); same-time dips in some other stars (camera 2 CCD 2: 4 of 29 stars dip in cleaned flux, 25 in raw flux, median raw glitch +782 ppm vs dip 4037)","REVIEW: flagged points inside the dip, dip survives without them; same-time dips in some other stars",True,,CANDIDATE,,PASSES the basic tests,2397.323,198355899
 1000,16,,REVIEW,"changes somewhat with cleaning (SNR 13.6/6.5/5.9 with 1.25/2.5/5-day cleaning, depth ratio 0.97)",REVIEW: changes somewhat with cleaning,True,,CANDIDATE,,PASSES the basic tests,2408.89,298161386
 600,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2403.658,237106030
 300,8,,NOTHING,,nothing found,True,,OTHER DIP,,SUSPICIOUS: V-shaped; too big for a planet; changes with cleaning (SNR 8.5/4.6/3.3),2414.29,230129744
@@ -277,8 +277,8 @@ depth_ppm,dur_h,new_hard,new_outcome,new_soft,new_verdict,observable,old_hard,ol
 300,8,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2416.086,8270249
 3500,2,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2398.88,312849471
 300,12,,,,,False,,,,,2392.24,441560890
-1000,4,"changes with cleaning (SNR 7.7/4.0/3.0 with 1.25/2.5/5-day cleaning, depth ratio 0.70); flare next to the dip (brightening of 1643 ppm, 10x the noise)",OTHER DIP,borderline SNR (8.0 < 9.0); V-shaped (V fits better by 12); too big for a planet (11.4 Jupiters),REJECT: changes with cleaning; flare next to the dip; borderline SNR; V-shaped; too big for a planet,True,,NOTHING,,nothing found,2408.423,298405174
-600,4,,NOTHING,,nothing found (dip no bigger than the noise bumps),True,,OTHER DIP,,SUSPICIOUS: changes with cleaning (SNR 7.7/4.4/3.6),2396.428,193872821
+1000,4,"changes with cleaning (SNR 7.7/4.0/3.0 with 1.25/2.5/5-day cleaning, depth ratio 0.70)",OTHER DIP,borderline SNR (8.0 < 9.0); V-shaped (V fits better by 12); too big for a planet (11.4 Jupiters),REJECT: changes with cleaning; borderline SNR; V-shaped; too big for a planet,True,,NOTHING,,nothing found,2408.423,298405174
+600,4,"changes with cleaning (SNR 9.5/3.8/3.2 with 1.25/2.5/5-day cleaning, depth ratio 0.61)",OTHER DIP,borderline SNR (7.8 < 9.0),REJECT: changes with cleaning; borderline SNR,True,,OTHER DIP,,SUSPICIOUS: changes with cleaning (SNR 7.7/4.4/3.6),2396.428,193872821
 300,12,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2407.507,357031563
 3500,4,,CANDIDATE,,CANDIDATE,True,,CANDIDATE,,PASSES the basic tests,2401.191,334312117
 300,16,,NOTHING,,nothing found,True,,NOTHING,,nothing found,2408.933,142877884

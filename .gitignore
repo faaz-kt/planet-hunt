@@ -4,6 +4,7 @@ followup/ztf/
 *.pkl
 
 # Personal files
+private/
 CLAUDE.md
 NOTES.md
 *.pdf
