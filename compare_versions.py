@@ -97,7 +97,7 @@ def fetch_all():
 def run_tests(tag):
     shutil.copy(HERE / "versions" / f"step4_{tag}.py", HERE / "step4_single_transits.py")
     shutil.rmtree(HERE / "__pycache__", ignore_errors=True)
-    out = RESULTS / tag
+    out = RESULTS / (tag + os.environ.get("RUN_SUFFIX", ""))
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, HOME=str(HOME), USERPROFILE=str(HOME), PYTHONIOENCODING="utf-8",
                MPLCONFIGDIR=str(HOME / ".matplotlib"))
@@ -118,7 +118,7 @@ def run_tests(tag):
 
 
 def summary(tag):
-    out = RESULTS / tag
+    out = RESULTS / (tag + os.environ.get("RUN_SUFFIX", ""))
     text = (out / "test_output.txt").read_text(encoding="utf-8", errors="replace") if (out / "test_output.txt").exists() else ""
     m = re.search(r"(\d+) of (\d+) as expected", text)
     reg = f"{m.group(1)}/{m.group(2)}" if m else "?"
@@ -140,11 +140,12 @@ def summary(tag):
 
 def main():
     counts = fetch_all()
-    codes = {tag: run_tests(tag) for tag in ("v2", "v3")}
-    shutil.copy(HERE / "versions" / "step4_v2.py", HERE / "step4_single_transits.py")
-    rows = [summary(t) for t in ("v2", "v3")]
+    tags = sys.argv[1:] or ["v2", "v3"]
+    codes = {tag: run_tests(tag) for tag in tags}
+    shutil.copy(HERE / "versions" / f"step4_{tags[0]}.py", HERE / "step4_single_transits.py")
+    rows = [summary(t) for t in tags]
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    md = ["# step 4: v2 vs v3 on the same computer and data", "",
+    md = ["# step 4: " + " vs ".join(tags) + " on the same computer and data (fake-transit seed " + os.environ.get("INJ_SEED", "7") + ")", "",
           f"Downloads: {counts}. Test exit codes: {codes}.", "",
           "| " + " | ".join(keys) + " |", "|" + "---|" * len(keys)]
     md += ["| " + " | ".join(str(r.get(k, "")) for k in keys) + " |" for r in rows]

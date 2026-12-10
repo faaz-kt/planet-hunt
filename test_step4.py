@@ -53,7 +53,7 @@ N_INJ_STARS = 50
 DEPTHS_PPM = [300, 600, 1000, 2000, 3500, 5000]
 DURATIONS_H = [2, 4, 8, 12, 16]
 PER_BIN = 10                 # fake transits per depth x duration box
-SEED = 7
+SEED = int(__import__('os').environ.get('INJ_SEED', '7'))   # 7 = the original fakes; set INJ_SEED for a fresh set
 
 
 # ======================================================================
