@@ -18,7 +18,8 @@ SEED = int(os.environ.get("DIAG_SEED", "7"))
 
 def setup():
     shutil.copy(HERE / "versions" / "step4_v3.py", HERE / "step4_single_transits.py")
-    shutil.copy(HERE / "versions" / "step4_v4.py", HERE / "step4_v4.py")
+    for v in ("v4", "v4w"):
+        shutil.copy(HERE / "versions" / f"step4_{v}.py", HERE / f"step4_{v}.py")
 
 def near(events, tc, D):
     for k, e in enumerate(events):
@@ -27,7 +28,7 @@ def near(events, tc, D):
     return None, None
 
 def one(task):
-    import step4_single_transits as s4, step4_v4 as s4b, test_step4 as T
+    import step4_single_transits as s4, step4_v4 as s4b, step4_v4w as s4w, test_step4 as T
     tic, dep, dur, tc = task
     data = T.load_cached(tic)
     D = dur / 24
@@ -43,7 +44,7 @@ def one(task):
     _, snr_or = near(evo, tc, D)
     row = dict(tic=tic, depth_ppm=dep, dur_h=dur, tc=round(tc, 3), rank1=rank1,
                snr1=None if snr1 is None else round(snr1, 1), snr_oracle=None if snr_or is None else round(snr_or, 1))
-    for tag, mod in (("v3", s4), ("v4", s4b)):
+    for tag, mod in (("v3", s4), ("v4", s4b), ("v4w", s4w)):
         res, _ = mod.search(fake)
         here = "time" in res and abs(res["time"] - tc) < 0.5 * max(D, res["duration_hours"] / 24) + 1 / 24
         lvl = res["level"]
@@ -54,9 +55,9 @@ def one(task):
     return row
 
 def quiet_one(tic):
-    import step4_single_transits as s4, step4_v4 as s4b, test_step4 as T
+    import step4_single_transits as s4, step4_v4 as s4b, step4_v4w as s4w, test_step4 as T
     data = T.load_cached(tic)
-    return dict(tic=tic, **{tag: mod.search(data)[0].get("verdict", "")[:120] for tag, mod in (("v3", s4), ("v4", s4b))})
+    return dict(tic=tic, **{tag: mod.search(data)[0].get("verdict", "")[:120] for tag, mod in (("v3", s4), ("v4", s4b), ("v4w", s4w))})
 
 def main():
     setup()
@@ -82,10 +83,10 @@ def main():
     lines = [f"# Long-dip diagnosis (seed {SEED})", ""]
     kept = lambda rs, tag: sum(r[f"{tag}_level"] in ("CANDIDATE", "REVIEW") for r in rs)
     cand = lambda rs, tag: sum(r[f"{tag}_level"] == "CANDIDATE" for r in rs)
-    lines += ["| length | fakes | v3 kept (CAND) | v4 kept (CAND) |", "|---|---|---|---|"]
+    lines += ["| length | fakes | v3 kept (CAND) | v4 rescue kept (CAND) | v4w wotan kept (CAND) |", "|---|---|---|---|---|"]
     for d in (8, 12, 16):
         rs = [r for r in rows if r["dur_h"] == d]
-        lines.append(f"| {d} h | {len(rs)} | {kept(rs,'v3')} ({cand(rs,'v3')}) | {kept(rs,'v4')} ({cand(rs,'v4')}) |")
+        lines.append(f"| {d} h | {len(rs)} | {kept(rs,'v3')} ({cand(rs,'v3')}) | {kept(rs,'v4')} ({cand(rs,'v4')}) | {kept(rs,'v4w')} ({cand(rs,'v4w')}) |")
     lost = [r for r in rows if r["v3_level"] == "NOTHING" and r["depth_ppm"] >= 1000]
     def why(r):
         if r["snr_oracle"] is None or r["snr_oracle"] < 7.5:
@@ -101,19 +102,21 @@ def main():
         c = {}
         for r in rs: c[why(r)] = c.get(why(r), 0) + 1
         lines.append(f"- {d} h ({len(rs)}): " + "; ".join(f"{k}: {v}" for k, v in c.items()))
-    lines += ["", "## v3 -> v4 changes", ""]
-    for r in rows:
-        if r["v3_level"] != r["v4_level"]:
-            lines.append(f"- TIC {r['tic']} {r['dur_h']} h {r['depth_ppm']} ppm: {r['v3_level']} -> {r['v4_level']} ({r['v4_verdict'][:80]})")
+    for v in ("v4", "v4w"):
+        lines += ["", f"## v3 -> {v} changes", ""]
+        for r in rows:
+            if r["v3_level"] != r[f"{v}_level"]:
+                lines.append(f"- TIC {r['tic']} {r['dur_h']} h {r['depth_ppm']} ppm: {r['v3_level']} -> {r[f'{v}_level']} ({r[f'{v}_verdict'][:80]})")
     lines += ["", "## Quiet stars, no fake added (false alarms)", ""]
-    for tag in ("v3", "v4"):
+    for tag in ("v3", "v4", "v4w"):
         c = {}
         for q in quiet:
             k = q[tag].split(":")[0]; c[k] = c.get(k, 0) + 1
         lines.append(f"- {tag}: {c}")
     for q in quiet:
-        if q["v3"] != q["v4"]:
-            lines.append(f"  - TIC {q['tic']}: v3 '{q['v3'][:60]}' -> v4 '{q['v4'][:60]}'")
+        for v in ("v4", "v4w"):
+            if q["v3"] != q[v]:
+                lines.append(f"  - TIC {q['tic']}: v3 '{q['v3'][:60]}' -> {v} '{q[v][:60]}'")
     (out / f"diag_long_seed{SEED}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
